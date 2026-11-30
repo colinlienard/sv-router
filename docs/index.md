@@ -19,6 +19,9 @@ hero:
       text: Why sv-router?
       link: /guide/why
     - theme: alt
+      text: Compare
+      link: /guide/comparison
+    - theme: alt
       text: GitHub
       link: https://github.com/colinlienard/sv-router
 
@@ -31,7 +34,7 @@ features:
     details: DX of a meta-framework-like approach.
   - icon: '🪶'
     title: Lightweight
-    details: ~ 5kB gzipped.
+    details: ~ 5 kB gzipped.
   - icon: '⚡'
     title: Performance
     details: Built-in code splitting and preloading.
