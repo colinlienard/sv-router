@@ -21,7 +21,7 @@ Routing in the Svelte ecosystem is largely shaped by SvelteKit, the official met
 - Server routes nudge you toward a specific backend shape. That doesn't fit teams who keep their backend separate, sometimes in another language entirely.
 - The file conventions (`+page.svelte`, `+layout.svelte`) are opinionated, and many developers prefer to define routes in code.
 
-The community has tried to fill that gap, but most Svelte SPA routers are no longer actively maintained, and the two most downloaded, `svelte-routing` and `svelte-navigator`, don't support Svelte 5.
+Standalone alternatives include `svelte-spa-router` for hash-based routing and `Routify` for file-based routing. See the [Svelte router comparison](./comparison.md).
 
 ## What sv-router offers
 

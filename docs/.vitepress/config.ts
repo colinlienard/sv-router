@@ -149,6 +149,7 @@ function getSidebarIntro() {
 			text: 'Introduction',
 			items: [
 				{ text: 'Why sv-router?', link: '/guide/why' },
+				{ text: 'Router Comparison', link: '/guide/comparison' },
 				{ text: 'Getting Started', link: '/guide/getting-started' },
 			],
 		},
