@@ -220,8 +220,25 @@ export type IsActiveLinkAction = Action<
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface RouteMeta {}
 
+export type NavigationResult =
+	| { navigated: true }
+	| {
+			navigated: false;
+			/**
+			 * - `'blocker'`: a navigation blocker stopped it.
+			 * - `'beforeLoad'`: a `beforeLoad` hook returned `false`.
+			 * - `'error'`: a `beforeLoad` hook threw.
+			 * - `'superseded'`: it was dropped for a navigation still running its `beforeLoad` hooks.
+			 */
+			reason: 'beforeLoad' | 'blocker' | 'error' | 'superseded';
+	  };
+
 export class Navigation extends Error {
-	constructor(target: string);
+	/** Whether the navigation went through. */
+	readonly navigated: boolean;
+	/** Why the navigation did not go through. */
+	readonly reason?: Extract<NavigationResult, { navigated: false }>['reason'];
+	constructor(target: string, result?: NavigationResult);
 }
 
 export type RouterApi<T extends Routes> = {

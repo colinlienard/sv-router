@@ -58,7 +58,7 @@ Programmatically navigate to a route. Returns a promise that resolves once the n
   - `viewTransition` - Enable view transition (`boolean`)
   - `params` - Parameters to substitute in the path
 
-**Returns:** `Promise<Navigation>` - Resolves when the full navigation (including redirects and code splitting) is complete
+**Returns:** `Promise<Navigation>` - Resolves when the full navigation (including redirects and code splitting) is complete. Its `navigated` is `true` when the navigation went through. Otherwise it is `false` and `reason` says why: `"blocker"` when a [navigation blocker](#blocknavigation-callback) stopped it, `"beforeLoad"` when a `beforeLoad` hook returned `false`, `"error"` when a `beforeLoad` hook threw, and `"superseded"` when it was dropped for a navigation still running its `beforeLoad` hooks. A navigation that a later one aborted, including a redirect, resolves with the later one's result
 
 #### `isActive(path, params?)`
 

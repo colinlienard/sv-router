@@ -67,8 +67,8 @@ let isSkipNextPopstate = false;
 let currentNavigationController = null;
 let pendingController = /** @type {AbortController | null} */ (null);
 
-/** @type {Promise<void | null> | null} */
-let currentNavigationPromise = null;
+/** @type {Promise<import('./index.d.ts').NavigationResult>} */
+let currentNavigationPromise = Promise.resolve({ navigated: true });
 
 /** @param {string} basename */
 function setBase(basename) {
@@ -197,8 +197,11 @@ async function navigate(path, options = {}) {
 	} else if (options.hash && !options.hash.startsWith('#')) {
 		options.hash = '#' + options.hash;
 	}
-	await onNavigate(path, options);
-	return new Navigation(`${path}${serializeSearch(options?.search ?? '')}${options?.hash ?? ''}`);
+	const result = await onNavigate(path, options);
+	return new Navigation(
+		`${path}${serializeSearch(options?.search ?? '')}${options?.hash ?? ''}`,
+		result,
+	);
 }
 
 /** @param {BeforeUnloadEvent} event */
@@ -224,6 +227,7 @@ export function onNavigate(path, options = {}) {
 /**
  * @param {string} [path]
  * @param {import('./index.d.ts').NavigateOptions} options
+ * @returns {Promise<import('./index.d.ts').NavigationResult>}
  */
 async function runNavigation(path, options = {}) {
 	if (!routes) {
@@ -232,7 +236,7 @@ async function runNavigation(path, options = {}) {
 
 	if (!path && isSkipNextPopstate) {
 		isSkipNextPopstate = false;
-		return;
+		return { navigated: false, reason: 'superseded' };
 	}
 
 	const popstateDelta = path ? 0 : historyIndex - (history.state?._routerIndex ?? 0);
@@ -247,13 +251,13 @@ async function runNavigation(path, options = {}) {
 			const shouldNavigate = typeof blocker === 'object' ? blocker.onNavigate : blocker;
 			if (!(await shouldNavigate())) {
 				revertPopstate();
-				return;
+				return { navigated: false, reason: 'blocker' };
 			}
 		}
 	}
 
 	if (pendingController && pendingController !== currentNavigationController) {
-		return;
+		return { navigated: false, reason: 'superseded' };
 	}
 
 	currentNavigationController?.abort();
@@ -283,14 +287,14 @@ async function runNavigation(path, options = {}) {
 			if ((await beforeLoad?.(hooksContext)) === false) {
 				if (signal.aborted) return currentNavigationPromise;
 				revertPopstate();
-				return;
+				return { navigated: false, reason: 'beforeLoad' };
 			}
 		} catch (error) {
 			if (signal.aborted) return currentNavigationPromise;
 			for (const { onError } of errorHooks) {
 				void onError?.(error, hooksContext);
 			}
-			return;
+			return { navigated: false, reason: 'error' };
 		} finally {
 			pendingController = null;
 		}
@@ -373,6 +377,8 @@ async function runNavigation(path, options = {}) {
 	for (const { afterLoad } of hooks) {
 		void afterLoad?.(hooksContext);
 	}
+
+	return { navigated: true };
 }
 
 /** @param {string} [path] */
