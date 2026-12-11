@@ -197,10 +197,11 @@ async function navigate(path, options = {}) {
 	} else if (options.hash && !options.hash.startsWith('#')) {
 		options.hash = '#' + options.hash;
 	}
-	const wasBlockedBy = (await onNavigate(path, options)) ?? undefined;
-	return new Navigation(`${path}${serializeSearch(options?.search ?? '')}${options?.hash ?? ''}`, {
-		wasBlockedBy,
-	});
+	const reason = await onNavigate(path, options);
+	return new Navigation(
+		`${path}${serializeSearch(options?.search ?? '')}${options?.hash ?? ''}`,
+		reason ? { reason } : false,
+	);
 }
 
 /** @param {BeforeUnloadEvent} event */

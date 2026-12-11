@@ -290,33 +290,33 @@ describe('router', () => {
 		expect(screen.getByText('Welcome')).toBeInTheDocument();
 	});
 
-	it('should resolve navigate without wasBlockedBy when the navigation completes', async () => {
+	it('should resolve navigate as not stopped when the navigation completes', async () => {
 		render(App);
 		await waitFor(() => {
 			expect(screen.getByText('Welcome')).toBeInTheDocument();
 		});
 		const navigation = await navigate('/about');
-		expect(navigation.wasBlockedBy).toBeUndefined();
+		expect(navigation.stopped).toBe(false);
 		expect(location.pathname).toBe('/about');
 	});
 
-	it('should resolve navigate with wasBlockedBy "beforeLoad" when beforeLoad returns false', async () => {
+	it('should resolve navigate as stopped by beforeLoad when beforeLoad returns false', async () => {
 		render(App);
 		await waitFor(() => {
 			expect(screen.getByText('Welcome')).toBeInTheDocument();
 		});
 		const navigation = await navigate('/cancelled');
-		expect(navigation.wasBlockedBy).toBe('beforeLoad');
+		expect(navigation.stopped).toEqual({ reason: 'beforeLoad' });
 	});
 
-	it('should resolve navigate without wasBlockedBy when beforeLoad redirects', async () => {
+	it('should resolve navigate as not stopped when beforeLoad redirects', async () => {
 		render(App);
 		await waitFor(() => {
 			expect(screen.getByText('Welcome')).toBeInTheDocument();
 		});
 		await navigate('/about');
 		const navigation = await navigate('/protected');
-		expect(navigation.wasBlockedBy).toBeUndefined();
+		expect(navigation.stopped).toBe(false);
 		expect(location.pathname).toBe('/');
 	});
 
@@ -1190,26 +1190,26 @@ describe('blockNavigation', () => {
 		clear();
 	});
 
-	it('should resolve navigate with wasBlockedBy "blocker" when a blocker stops the navigation', async () => {
+	it('should resolve navigate as stopped by a blocker when the blocker returns false', async () => {
 		render(App);
 		await waitFor(() => {
 			expect(screen.getByText('Welcome')).toBeInTheDocument();
 		});
 		const clear = blockNavigation(() => false);
 		const navigation = await navigate('/about');
-		expect(navigation.wasBlockedBy).toBe('blocker');
+		expect(navigation.stopped).toEqual({ reason: 'blocker' });
 		expect(location.pathname).toBe('/');
 		clear();
 	});
 
-	it('should resolve navigate without wasBlockedBy when every blocker allows the navigation', async () => {
+	it('should resolve navigate as not stopped when every blocker allows the navigation', async () => {
 		render(App);
 		await waitFor(() => {
 			expect(screen.getByText('Welcome')).toBeInTheDocument();
 		});
 		const clear = blockNavigation(() => true);
 		const navigation = await navigate('/about');
-		expect(navigation.wasBlockedBy).toBeUndefined();
+		expect(navigation.stopped).toBe(false);
 		expect(location.pathname).toBe('/about');
 		clear();
 	});

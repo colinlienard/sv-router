@@ -221,9 +221,12 @@ export type IsActiveLinkAction = Action<
 export interface RouteMeta {}
 
 export class Navigation extends Error {
-	/** What stopped the navigation: a navigation blocker, or a `beforeLoad` hook returning `false`. */
-	readonly wasBlockedBy?: 'beforeLoad' | 'blocker';
-	constructor(target: string, options?: { wasBlockedBy?: 'beforeLoad' | 'blocker' });
+	/**
+	 * `false` when the navigation went through, otherwise what stopped it: a navigation blocker, or a
+	 * `beforeLoad` hook returning `false`.
+	 */
+	readonly stopped: false | { reason: 'beforeLoad' | 'blocker' };
+	constructor(target: string, stopped?: false | { reason: 'beforeLoad' | 'blocker' });
 }
 
 export type RouterApi<T extends Routes> = {

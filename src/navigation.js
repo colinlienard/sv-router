@@ -2,11 +2,11 @@ export class Navigation extends Error {
 	constructor(
 		/** @type {string} target */
 		target,
-		/** @type {{ wasBlockedBy?: 'beforeLoad' | 'blocker' }} */
-		{ wasBlockedBy } = {},
+		/** @type {false | { reason: 'beforeLoad' | 'blocker' }} */
+		stopped = false,
 	) {
 		super(`Navigating to: ${target}`);
 		this.name = 'Redirect';
-		this.wasBlockedBy = wasBlockedBy;
+		this.stopped = stopped;
 	}
 }
