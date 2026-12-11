@@ -290,34 +290,61 @@ describe('router', () => {
 		expect(screen.getByText('Welcome')).toBeInTheDocument();
 	});
 
-	it('should resolve navigate as not stopped when the navigation completes', async () => {
+	it('should resolve navigate as navigated when the navigation completes', async () => {
 		render(App);
 		await waitFor(() => {
 			expect(screen.getByText('Welcome')).toBeInTheDocument();
 		});
 		const navigation = await navigate('/about');
-		expect(navigation.stopped).toBe(false);
+		expect(navigation.navigated).toBe(true);
 		expect(location.pathname).toBe('/about');
 	});
 
-	it('should resolve navigate as stopped by beforeLoad when beforeLoad returns false', async () => {
+	it('should resolve navigate as not navigated for beforeLoad when beforeLoad returns false', async () => {
 		render(App);
 		await waitFor(() => {
 			expect(screen.getByText('Welcome')).toBeInTheDocument();
 		});
 		const navigation = await navigate('/cancelled');
-		expect(navigation.stopped).toEqual({ reason: 'beforeLoad' });
+		expect(navigation).toMatchObject({ navigated: false, reason: 'beforeLoad' });
 	});
 
-	it('should resolve navigate as not stopped when beforeLoad redirects', async () => {
+	it('should resolve navigate as navigated when beforeLoad redirects', async () => {
 		render(App);
 		await waitFor(() => {
 			expect(screen.getByText('Welcome')).toBeInTheDocument();
 		});
 		await navigate('/about');
 		const navigation = await navigate('/protected');
-		expect(navigation.stopped).toBe(false);
+		expect(navigation.navigated).toBe(true);
 		expect(location.pathname).toBe('/');
+	});
+
+	it('should resolve navigate as not navigated for an error when beforeLoad throws', async () => {
+		render(App);
+		await waitFor(() => {
+			expect(screen.getByText('Welcome')).toBeInTheDocument();
+		});
+		const navigation = await navigate('/error-hook');
+		expect(navigation).toMatchObject({ navigated: false, reason: 'error' });
+		expect(location.pathname).toBe('/');
+	});
+
+	it('should resolve navigate as not navigated for superseded when dropped during a pending beforeLoad', async () => {
+		render(App);
+		await waitFor(() => {
+			expect(screen.getByText('Welcome')).toBeInTheDocument();
+		});
+		const { promise: beforeLoadGate, resolve: resolveBeforeLoad } = Promise.withResolvers();
+		deferredBeforeLoadMock.mockReturnValueOnce(beforeLoadGate);
+		const deferred = navigate('/deferred');
+		const about = navigate('/about');
+		const dropped = navigate('/metadata');
+		resolveBeforeLoad(true);
+		await expect(dropped).resolves.toMatchObject({ navigated: false, reason: 'superseded' });
+		await expect(about).resolves.toMatchObject({ navigated: true });
+		await deferred;
+		expect(location.pathname).toBe('/about');
 	});
 
 	it('should not cancel the navigation when beforeLoad returns true', async () => {
@@ -1190,26 +1217,26 @@ describe('blockNavigation', () => {
 		clear();
 	});
 
-	it('should resolve navigate as stopped by a blocker when the blocker returns false', async () => {
+	it('should resolve navigate as not navigated for a blocker when the blocker returns false', async () => {
 		render(App);
 		await waitFor(() => {
 			expect(screen.getByText('Welcome')).toBeInTheDocument();
 		});
 		const clear = blockNavigation(() => false);
 		const navigation = await navigate('/about');
-		expect(navigation.stopped).toEqual({ reason: 'blocker' });
+		expect(navigation).toMatchObject({ navigated: false, reason: 'blocker' });
 		expect(location.pathname).toBe('/');
 		clear();
 	});
 
-	it('should resolve navigate as not stopped when every blocker allows the navigation', async () => {
+	it('should resolve navigate as navigated when every blocker allows the navigation', async () => {
 		render(App);
 		await waitFor(() => {
 			expect(screen.getByText('Welcome')).toBeInTheDocument();
 		});
 		const clear = blockNavigation(() => true);
 		const navigation = await navigate('/about');
-		expect(navigation.stopped).toBe(false);
+		expect(navigation.navigated).toBe(true);
 		expect(location.pathname).toBe('/about');
 		clear();
 	});
