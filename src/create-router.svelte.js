@@ -67,7 +67,7 @@ let isSkipNextPopstate = false;
 let currentNavigationController = null;
 let pendingController = /** @type {AbortController | null} */ (null);
 
-/** @type {Promise<void | null> | null} */
+/** @type {Promise<'beforeLoad' | 'blocker' | void | null> | null} */
 let currentNavigationPromise = null;
 
 /** @param {string} basename */
@@ -197,8 +197,10 @@ async function navigate(path, options = {}) {
 	} else if (options.hash && !options.hash.startsWith('#')) {
 		options.hash = '#' + options.hash;
 	}
-	await onNavigate(path, options);
-	return new Navigation(`${path}${serializeSearch(options?.search ?? '')}${options?.hash ?? ''}`);
+	const wasBlockedBy = (await onNavigate(path, options)) ?? undefined;
+	return new Navigation(`${path}${serializeSearch(options?.search ?? '')}${options?.hash ?? ''}`, {
+		wasBlockedBy,
+	});
 }
 
 /** @param {BeforeUnloadEvent} event */
@@ -247,7 +249,7 @@ async function runNavigation(path, options = {}) {
 			const shouldNavigate = typeof blocker === 'object' ? blocker.onNavigate : blocker;
 			if (!(await shouldNavigate())) {
 				revertPopstate();
-				return;
+				return 'blocker';
 			}
 		}
 	}
@@ -283,7 +285,7 @@ async function runNavigation(path, options = {}) {
 			if ((await beforeLoad?.(hooksContext)) === false) {
 				if (signal.aborted) return currentNavigationPromise;
 				revertPopstate();
-				return;
+				return 'beforeLoad';
 			}
 		} catch (error) {
 			if (signal.aborted) return currentNavigationPromise;

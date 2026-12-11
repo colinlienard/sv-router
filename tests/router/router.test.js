@@ -290,6 +290,36 @@ describe('router', () => {
 		expect(screen.getByText('Welcome')).toBeInTheDocument();
 	});
 
+	it('should resolve navigate without wasBlockedBy when the navigation completes', async () => {
+		render(App);
+		await waitFor(() => {
+			expect(screen.getByText('Welcome')).toBeInTheDocument();
+		});
+		const navigation = await navigate('/about');
+		expect(navigation.wasBlockedBy).toBeUndefined();
+		expect(location.pathname).toBe('/about');
+	});
+
+	it('should resolve navigate with wasBlockedBy "beforeLoad" when beforeLoad returns false', async () => {
+		render(App);
+		await waitFor(() => {
+			expect(screen.getByText('Welcome')).toBeInTheDocument();
+		});
+		const navigation = await navigate('/cancelled');
+		expect(navigation.wasBlockedBy).toBe('beforeLoad');
+	});
+
+	it('should resolve navigate without wasBlockedBy when beforeLoad redirects', async () => {
+		render(App);
+		await waitFor(() => {
+			expect(screen.getByText('Welcome')).toBeInTheDocument();
+		});
+		await navigate('/about');
+		const navigation = await navigate('/protected');
+		expect(navigation.wasBlockedBy).toBeUndefined();
+		expect(location.pathname).toBe('/');
+	});
+
 	it('should not cancel the navigation when beforeLoad returns true', async () => {
 		cancelLoadMock.mockReturnValueOnce(/** @type {any} */ (true));
 		render(App);
@@ -1157,6 +1187,30 @@ describe('blockNavigation', () => {
 		await waitFor(() => {
 			expect(screen.getByText('Welcome')).toBeInTheDocument();
 		});
+		clear();
+	});
+
+	it('should resolve navigate with wasBlockedBy "blocker" when a blocker stops the navigation', async () => {
+		render(App);
+		await waitFor(() => {
+			expect(screen.getByText('Welcome')).toBeInTheDocument();
+		});
+		const clear = blockNavigation(() => false);
+		const navigation = await navigate('/about');
+		expect(navigation.wasBlockedBy).toBe('blocker');
+		expect(location.pathname).toBe('/');
+		clear();
+	});
+
+	it('should resolve navigate without wasBlockedBy when every blocker allows the navigation', async () => {
+		render(App);
+		await waitFor(() => {
+			expect(screen.getByText('Welcome')).toBeInTheDocument();
+		});
+		const clear = blockNavigation(() => true);
+		const navigation = await navigate('/about');
+		expect(navigation.wasBlockedBy).toBeUndefined();
+		expect(location.pathname).toBe('/about');
 		clear();
 	});
 
