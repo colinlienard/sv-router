@@ -120,6 +120,11 @@ export type RouteSnapshot<TPath extends string = string> = {
 	pathname: string;
 	/** The query string part of the URL. */
 	search: Record<string, string | number | boolean>;
+	/**
+	 * A non-reactive copy of the search params of the URL. Changing it does not update the URL, use
+	 * the global `searchParams` for that.
+	 */
+	searchParams: URLSearchParams;
 	/** The history state that can be passed to the `navigate` function. */
 	state: unknown;
 	/** The hash part of the URL. */

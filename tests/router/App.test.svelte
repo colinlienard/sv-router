@@ -18,7 +18,10 @@
 	export const deferredBeforeLoadMock = vi.fn();
 	export const userPageParamsMock = vi.fn();
 	export const routePropMock = vi.fn();
-	export const routePropReader = { read: () => '' };
+	export const routePropReader = {
+		read: () => '',
+		searchParams: (): URLSearchParams | null => null,
+	};
 	export const layoutRouteMock = vi.fn();
 	export const outsideState = $state({ count: 0 });
 

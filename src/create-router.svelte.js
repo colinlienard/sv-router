@@ -16,7 +16,7 @@ import {
 } from './helpers/utils.js';
 import { validateRoutes } from './helpers/validate-routes.js';
 import { Navigation } from './navigation.js';
-import { syncSearchParams } from './search-params.svelte.js';
+import { searchParams, syncSearchParams } from './search-params.svelte.js';
 
 /** @type {import('./index.d.ts').Routes} */
 let routes;
@@ -48,7 +48,15 @@ let meta = $state({ value: {} });
 
 /** @type {{ value: import('./index.d.ts').RouteSnapshot }} */
 export let routeSnapshot = $state({
-	value: { params: {}, pathname: '/', search: {}, state: null, hash: '', meta: {} },
+	value: {
+		params: {},
+		pathname: '/',
+		search: {},
+		searchParams: new URLSearchParams(),
+		state: null,
+		hash: '',
+		meta: {},
+	},
 });
 
 /**
@@ -353,6 +361,7 @@ async function runNavigation(path, options = {}) {
 			params: newParams,
 			pathname: stripBase(location.pathname),
 			search: parseSearch(location.search),
+			searchParams: searchParams.toURLSearchParams(),
 			state: location.state,
 			hash: location.hash,
 			meta: newMeta,
