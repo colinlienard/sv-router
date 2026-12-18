@@ -10,6 +10,7 @@
 	});
 
 	routePropReader.read = () => `${route.pathname} ${route.params.id}`;
+	routePropReader.searchParams = () => route.searchParams;
 
 	function leave(_node: Element) {
 		return { duration: 50 };

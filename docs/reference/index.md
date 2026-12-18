@@ -166,6 +166,7 @@ The props every route and layout component receives. `LayoutProps` adds `childre
 - `params` - The parameters of the route, typed from the given path
 - `pathname` - The pathname
 - `search` - The query string
+- `searchParams` - A non-reactive `URLSearchParams` copy of the search params (use the global [`searchParams`](#searchparams) to update the URL)
 - `state` - The history state
 - `hash` - The URL hash fragment
 - `meta` - The meta data
