@@ -542,6 +542,40 @@ describe('router', () => {
 		expect(routePropMock).toHaveBeenLastCalledWith('/route-prop/1', '1', '/route-prop/1');
 	});
 
+	it('should pass the search params to a route component', async () => {
+		location.pathname = '/route-prop/1';
+		location.search = '?foo=bar';
+		render(App);
+		await waitFor(() => {
+			expect(screen.getByText('Route prop 1')).toBeInTheDocument();
+		});
+		const routeSearchParams = routePropReader.searchParams();
+		expect(routeSearchParams).toBeInstanceOf(URLSearchParams);
+		expect(routeSearchParams).not.toBe(searchParams);
+		expect(routeSearchParams?.get('foo')).toBe('bar');
+		searchParams.set('foo', 'baz');
+		expect(routePropReader.searchParams()?.get('foo')).toBe('bar');
+	});
+
+	it('should keep the search params of a component that is leaving', async () => {
+		location.pathname = '/route-prop/1';
+		location.search = '?foo=bar';
+		render(App);
+		await waitFor(() => {
+			expect(screen.getByText('Route prop 1')).toBeInTheDocument();
+		});
+		await navigate('/about', { search: { foo: 'baz' } });
+		await waitFor(() => {
+			expect(screen.getByText('About Us')).toBeInTheDocument();
+		});
+		expect(screen.getByText('Route prop 1')).toBeInTheDocument();
+		expect(searchParams.get('foo')).toBe('baz');
+		expect(routePropReader.searchParams()?.get('foo')).toBe('bar');
+		await waitFor(() => {
+			expect(screen.queryByText('Route prop 1')).not.toBeInTheDocument();
+		});
+	});
+
 	it('should update the route of a component that stays mounted', async () => {
 		layoutRouteMock.mockClear();
 		location.pathname = '/route-prop/1';
