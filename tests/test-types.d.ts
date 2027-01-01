@@ -83,6 +83,13 @@ type test_path_expected_1 =
 	| '/posts/settings'
 	| '/posts/group/x';
 
+type test_path_optional_name = Expect<
+	Equal<
+		Path<{ '/': RouteComponent; '/group': { '/x': RouteComponent; name?: '_group' } }>,
+		'/' | '/group/x'
+	>
+>;
+
 // PathParams
 
 type test_path_params_0 = Expect<Equal<test_path_params_result_0, test_path_params_expected_0>>;

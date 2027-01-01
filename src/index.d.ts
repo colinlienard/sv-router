@@ -419,7 +419,11 @@ type StripNonRoutes<T extends Routes> = {
 						: K extends 'meta'
 							? never
 							: K
-	]: T[K] extends Routes ? StripNonRoutes<T[K]> : T[K];
+	]: K extends 'name'
+		? Extract<T[K], string>
+		: T[K] extends Routes
+			? StripNonRoutes<T[K]>
+			: T[K];
 };
 
 type NormalizeSlashes<T extends string> = T extends `${infer A}//${infer B}`
@@ -432,7 +436,7 @@ type RecursiveKeys<
 	AnyParam extends boolean = false,
 	Parents extends string = '',
 > = {
-	[K in keyof T]: K extends 'name'
+	[K in keyof T]-?: K extends 'name'
 		? never
 		: K extends string
 			? RemoveLayoutTarget<K, Parents> extends infer Key extends string
